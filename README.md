@@ -3,13 +3,6 @@
 <img src="FUSE-EXPO/assets/Fourth.jpg" alt="FUSE" width="450" he style="border-radius: 15px;"/>
 </figure>
 
-<figure align="center">
-<img src="FUSE-EXPO\assets\iPhoneMock1.png" alt="FUSE" width="" height="450"style="border-radius: 15px;"/>
-<img src="FUSE-EXPO\assets\iPhoneMock2.png" alt="FUSE" width="" height="450"style="border-radius: 15px;"/>
-<img src="FUSE-EXPO\assets\iPhoneMock3.png" alt="FUSE" width="" height="450"style="border-radius: 15px;"/>
-<img src="FUSE-EXPO\assets\iPhoneMock4.png" alt="FUSE" width="" height="450"style="border-radius: 15px;"/>
-</figure>
-
 ## Overview
 
 All your financial needs, done smartly.
