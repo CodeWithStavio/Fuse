@@ -50,7 +50,8 @@
         {
           "faceIDPermission": "Allow F.U.S.E. to use Face ID."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {
