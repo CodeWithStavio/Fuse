@@ -57,7 +57,7 @@ const UserTopup = () => {
         return;
       }
 
-      const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/topUp", {
+      const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/topUp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -155,7 +155,7 @@ const handleAddBalance = async () => {
 
     console.log("Making request to /transaction/cash/deposit with payload:", { jwt, payload: encryptedPayload });
 
-    const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/cash/deposit", {
+    const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/cash/deposit", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -331,7 +331,7 @@ export const LatestVendorTopup: React.FC = () => {
         return;
       }
 
-      const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/topUp", {
+      const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/topUp", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -50,7 +50,7 @@ const CustomerToCustomer = () => {
 
           // console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
 
-          const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/fromTo", {
+          const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -280,7 +280,7 @@ export const LatestCustomerToCustomer: React.FC = () => {
 
           // console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
 
-          const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/fromTo", {
+          const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

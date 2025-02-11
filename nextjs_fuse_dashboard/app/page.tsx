@@ -1,5 +1,3 @@
-// app/page.tsx
-
 "use client"
 
 import * as React from "react"
@@ -9,116 +7,127 @@ import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
 import { ToastProvider, Toast, ToastTitle, ToastDescription, ToastViewport, useToast } from "../components/ui/toast"
 import Image from "next/image"
-import { genPublic, genShared, encryption, decryption } from "../lib/crypto-utils"
 import { useKeyContext } from "../context/KeyContext"
-import {jwtDecode} from 'jwt-decode'; // Import jwt-decode
+import { jwtDecode } from 'jwt-decode' // Correct import
+import forge from "node-forge"
+import CryptoJS from "crypto-js"
+import { publicKeyPem } from "../lib/constants"
 
-const LoginPage = () => {
-  const [email, setEmail] = React.useState("")
-  const [password, setPassword] = React.useState("")
-  const [step, setStep] = React.useState(1)
-  const [loading, setLoading] = React.useState(false)
+// Function to Encrypt Data with RSA
+const encryptWithRSA = (data: Record<string, any>): string => {
+  const publicKey = forge.pki.publicKeyFromPem(publicKeyPem)
+  const encryptedData = publicKey.encrypt(forge.util.encodeUtf8(JSON.stringify(data)), "RSA-OAEP", {
+    md: forge.md.sha256.create(),
+  })
+  return forge.util.encode64(encryptedData)
+}
+
+// Function to Generate a Random IV
+const generateIV = (): string => {
+  return CryptoJS.lib.WordArray.random(16).toString(CryptoJS.enc.Base64)
+}
+
+// Function to Encrypt Data with AES
+const encryptBody = (body: Record<string, any>, secretKey: string): { iv: string, encryptedData: string } => {
+  const iv = generateIV()
+  const key = CryptoJS.enc.Hex.parse(secretKey)
+  const ivWordArray = CryptoJS.enc.Base64.parse(iv)
+
+  const encrypted = CryptoJS.AES.encrypt(JSON.stringify(body), key, {
+    iv: ivWordArray,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7
+  })
+
+  return {
+    iv: iv,
+    encryptedData: encrypted.toString(),
+  }
+}
+
+// Function to Decrypt Data with AES
+const decryptBody = (encryptedBody: { iv: string, encryptedData: string }, secretKey: string): Record<string, any> => {
+  const key = CryptoJS.enc.Hex.parse(secretKey)
+  const iv = CryptoJS.enc.Base64.parse(encryptedBody.iv)
+
+  const decrypted = CryptoJS.AES.decrypt(encryptedBody.encryptedData, key, {
+    iv: iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7
+  })
+
+  return JSON.parse(decrypted.toString(CryptoJS.enc.Utf8))
+}
+
+const LoginPage: React.FC = () => {
+  const [email, setEmail] = React.useState<string>("")
+  const [password, setPassword] = React.useState<string>("")
+  const [loading, setLoading] = React.useState<boolean>(false)
   const router = useRouter()
   const { open, message, setOpen, showToast } = useToast()
-  const { sharedKey, jwt, setServerPublicKey, setSharedKey, setJwt, setRole } = useKeyContext() // Add setRole
+  const { jwt, setSharedKey, setJwt, setRole } = useKeyContext()
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     try {
-      const clientPublicKey = await genPublic();
+      const aesKey = forge.util.bytesToHex(forge.random.getBytesSync(32)) // Generate AES Key
 
-      const response = await fetch("https://fuse-backend-v3m0.onrender.com/key/dashboard/generate", {
+      console.log("Encrypted Payload:", encryptWithRSA({ email, password, AESkey: aesKey })) // Debug: Log the encrypted payload
+
+      const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, clientPublicKey }),
-      });
+        body: JSON.stringify({ encryptedBody: encryptWithRSA({ email, password, AESkey: aesKey }) }), // Send the encrypted payload directly
+      })
 
-      if (!response.ok) {
-        throw new Error(`Server responded with status ${response.status}`);
-      }
+      if (response.ok) {
+        const responseData = await response.json()
+        console.log("Response Data:", responseData) // Debug: Log the response data
 
-      const data = await response.json();
-      const { serverPublicKey } = data;
+        const decryptedData = decryptBody(responseData, aesKey)
+        const { jwt } = decryptedData
+        setJwt(jwt)
+        setSharedKey(aesKey) // Save the AES key for future use
 
-      setServerPublicKey(serverPublicKey);
+        // Store JWT in localStorage
+        localStorage.setItem('jwt', jwt)
+        localStorage.setItem('sharedKey', aesKey)
 
-      const derivedSharedKey = await genShared(serverPublicKey);
-      setSharedKey(derivedSharedKey);
+        // Decode the JWT token to extract the role
+        const decodedToken: any = jwtDecode(jwt)
+        const { role } = decodedToken
+        console.log("Decoded role:", role) // Debug: Print the extracted role
+        setRole(role) // Save the role in context
 
-      // Store shared key in localStorage
-      localStorage.setItem('sharedKey', derivedSharedKey);
+        // Set a timeout to log out the user after 30 minutes
+        setTimeout(() => {
+          handleLogout()
+        }, 30 * 60 * 1000) // 30 minutes in milliseconds
 
-      setStep(2);
-    } catch (error) {
-      console.error('Error during key exchange:', error);
-      showToast("Error", "Failed to exchange keys. Please try again.", "destructive");
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    try {
-      if (sharedKey) {
-        const encryptedPayload = await encryption({ data: { email, password } }, sharedKey);
-
-        const response = await fetch("https://fuse-backend-v3m0.onrender.com/auth/dashboard/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, payload: encryptedPayload }),
-        });
-
-        if (response.ok) {
-          const decryptedData = await decryption(await response.json(), sharedKey);
-          const parsedData = JSON.parse(decryptedData);
-          const { jwt } = parsedData;
-          setJwt(jwt);
-
-          // Store JWT in localStorage
-          localStorage.setItem('jwt', jwt);
-
-          // Decode the JWT token to extract the role
-          const decodedToken: any = jwtDecode(jwt);
-          const { role } = decodedToken;
-          console.log("Decoded role:", role); // Debug: Print the extracted role
-          setRole(role); // Save the role in context
-
-          // Set a timeout to log out the user after 30 minutes
-          setTimeout(() => {
-            handleLogout();
-          }, 30 * 60 * 1000); // 30 minutes in milliseconds
-
-          router.push("/Dashboard/home");
-        } else {
-          const errorData = await response.json();
-          console.error('Error response:', errorData);
-          showToast("Invalid credentials", "Please check your email and password and try again.", "destructive");
-        }
+        router.push("/Dashboard/home")
       } else {
-        showToast("Error", "Encryption key not established. Please try again.", "destructive");
+        const errorData = await response.json()
+        console.error('Error response:', errorData)
+        showToast("Invalid credentials", "Please check your email and password and try again.", "destructive")
       }
     } catch (error) {
-      console.error('Error during login:', error);
-      showToast("Error", "Failed to login. Please try again.", "destructive");
+      console.error('Error during login:', error)
+      showToast("Error", "Failed to login. Please try again.", "destructive")
     } finally {
       setLoading(false)
     }
   }
 
   const handleLogout = () => {
-    setJwt(null);
-    setRole(null);
-    localStorage.removeItem('jwt');
-    localStorage.removeItem('sharedKey');
-    router.push("/"); // Redirect to login page
-  };
+    setJwt(null)
+    setRole(null)
+    localStorage.removeItem('jwt')
+    localStorage.removeItem('sharedKey')
+    router.push("/") // Redirect to login page
+  }
 
   return (
     <ToastProvider>
@@ -143,51 +152,36 @@ const LoginPage = () => {
             </div>
           </CardHeader>
           <CardContent>
-            {step === 1 ? (
-              <form onSubmit={handleEmailSubmit}>
-                <div className="mb-4">
-                  <Input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full"
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <span className="mr-2">Loading...</span>
-                      <div className="spinner-border animate-spin inline-block w-4 h-4 border-4 border-t-transparent border-white rounded-full"></div>
-                    </>
-                  ) : (
-                    "Next"
-                  )}
-                </Button>
-              </form>
-            ) : (
-              <form onSubmit={handlePasswordSubmit}>
-                <div className="mb-4">
-                  <Input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full"
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <span className="mr-2">Loading...</span>
-                      <div className="spinner-border animate-spin inline-block w-4 h-4 border-4 border-t-transparent border-white rounded-full"></div>
-                    </>
-                  ) : (
-                    "Login"
-                  )}
-                </Button>
-              </form>
-            )}
+            <form onSubmit={handleLoginSubmit}>
+              <div className="mb-4">
+                <Input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="mb-4">
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? (
+                  <>
+                    <span className="mr-2">Loading...</span>
+                    <div className="spinner-border animate-spin inline-block w-4 h-4 border-4 border-t-transparent border-white rounded-full"></div>
+                  </>
+                ) : (
+                  "Login"
+                )}
+              </Button>
+            </form>
           </CardContent>
         </Card>
         <ToastViewport />

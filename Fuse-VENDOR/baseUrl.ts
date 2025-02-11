@@ -1,2 +1,2 @@
-const baseUrl = "https://fuse-backend-v3m0.onrender.com"
+const baseUrl = "https://fuse-backend-r4tx.onrender.com/FUSE"
 export default baseUrl;

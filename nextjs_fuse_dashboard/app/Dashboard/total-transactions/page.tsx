@@ -46,7 +46,7 @@ const TotalTransactions = () => {
     const fetchData = async () => {
       if (sharedKey && jwt) {
         try {
-          const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/all", {
+          const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/all", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -267,7 +267,7 @@ export const LatestTotalTransactions: React.FC = () => {
     const fetchData = async () => {
       if (sharedKey && jwt) {
         try {
-          const response = await fetch("https://fuse-backend-v3m0.onrender.com/transaction/all", {
+          const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/all", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

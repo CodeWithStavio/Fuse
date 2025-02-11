@@ -1,0 +1,16 @@
+
+// Public RSA Key (Shouldn't be changed)
+export const publicKeyPem = `-----BEGIN PUBLIC KEY-----
+MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAuFPDgLl60odCSrg0sAYF
+94nm/NKl2PYjeyAvWYfMdxA/oK48HFOdTYLBeyxaSGv2kHmHBkzIXsi0OVpQHlcT
+eTmErQ02nENWSR8o6hZBdqHGl9e6MzUMZsW/jQEIiKizJ8ZkYklPjp6W3XvbFZJT
+jiIdYygTTxToT8j4R9rzvBYQVsFVeLMCoabKm1U5UL4KsdrL9sSWifq8TJJLXBRg
+YcUEwpZmlQMWIege7Mwxy4haR3DnsyAKz8HgCpUUAE/K16qR4nGRIYVHxMOpxh5G
+0BzRp9ORWfK9XFW7k+Cv3ZPcwHsUCn5NnAk4yQyTehOWuDUAiiG4sbx2lspMXhgy
+ffJrkrTH7wymFgQ7e2M2uIvCt+/HIPNFUkvrmmEkMKpA9zkhCsLoT1jIFyTu0oqv
+Af7pbTibXoWvX3uVIhyWTbUWBjyZDk41ha3zC9boCLKCYN23ZBsrb2FuqVqZcai8
+J+YgrQZowXBEqogtl63gnG1Mmuh5EAnD1d7+49bdNftcVgip6FPFjCC6nbuRQQGu
+l3lYhOoHBXN9Xa97czlkyP3zCfta7guKxRbu+xH5oeaiwdJlMYqDMq/VpntgiQEc
+2tg6KmayC7RuwrhUdj2O8ZiLHWEcf3hPpHwzzlli8jazNseYfGc4cGmRsg7uUoXG
+aRn8KlIV90UKML+ZM+PX2gkCAwEAAQ==
+-----END PUBLIC KEY-----`;

@@ -1,5 +1,5 @@
 ### Login
-POST https://fuse-backend-v3m0.onrender.com/auth/login
+POST https://fuse-backend-r4tx.onrender.com/FUSE/auth/login
 Content-Type: application/json
 
 {
@@ -10,4 +10,4 @@ Content-Type: application/json
 }
 
 ### Get Card Data
-GET https://fuse-backend-v3m0.onrender.com/card
+GET https://fuse-backend-r4tx.onrender.com/FUSE/card

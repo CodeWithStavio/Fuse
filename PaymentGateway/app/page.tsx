@@ -9,7 +9,7 @@ import { generateAesKey, encryptAesKey, encryptData, decryptData } from "../lib/
 import axios from "axios";
 import Image from "next/image";
 
-const baseUrl = "https://fuse-backend-v3m0.onrender.com";
+const baseUrl = "https://fuse-backend-r4tx.onrender.com/FUSE";
 
 interface HomeProps {
   billNumber?: string;

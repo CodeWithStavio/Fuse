@@ -43,7 +43,7 @@ const SignupPage = () => {
         const employeeData = { name, email, phone, birth, password, rPassword }
         const encryptedPayload = await encryption({ data: employeeData }, sharedKey) // Encrypt the employee data
 
-        const response = await fetch("https://fuse-backend-v3m0.onrender.com/auth/register/employee", {
+        const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/auth/register/employee", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
