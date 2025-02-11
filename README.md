@@ -1,6 +1,6 @@
 # Financial Universal Service Ecosystem
 <figure>
-<img src="FUSE-EXPO/assets/Fourth.svg" alt="FUSE" width="450" he style="border-radius: 15px;"/>
+<img src="FUSE-EXPO/assets/Fourth.jpg" alt="FUSE" width="450" he style="border-radius: 15px;"/>
 </figure>
 
 ## Overview
