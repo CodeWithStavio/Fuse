@@ -10,54 +10,10 @@ import Image from "next/image"
 import { useKeyContext } from "../context/KeyContext"
 import { jwtDecode } from 'jwt-decode' // Correct import
 import forge from "node-forge"
-import CryptoJS from "crypto-js"
-import { publicKeyPem } from "../lib/constants"
+import { encryptWithRSA, decryptBody } from "../lib/crypto-utils-new"; // Import encryption and decryption methods
+
 
 // Function to Encrypt Data with RSA
-const encryptWithRSA = (data: Record<string, any>): string => {
-  const publicKey = forge.pki.publicKeyFromPem(publicKeyPem)
-  const encryptedData = publicKey.encrypt(forge.util.encodeUtf8(JSON.stringify(data)), "RSA-OAEP", {
-    md: forge.md.sha256.create(),
-  })
-  return forge.util.encode64(encryptedData)
-}
-
-// Function to Generate a Random IV
-const generateIV = (): string => {
-  return CryptoJS.lib.WordArray.random(16).toString(CryptoJS.enc.Base64)
-}
-
-// Function to Encrypt Data with AES
-const encryptBody = (body: Record<string, any>, secretKey: string): { iv: string, encryptedData: string } => {
-  const iv = generateIV()
-  const key = CryptoJS.enc.Hex.parse(secretKey)
-  const ivWordArray = CryptoJS.enc.Base64.parse(iv)
-
-  const encrypted = CryptoJS.AES.encrypt(JSON.stringify(body), key, {
-    iv: ivWordArray,
-    mode: CryptoJS.mode.CBC,
-    padding: CryptoJS.pad.Pkcs7
-  })
-
-  return {
-    iv: iv,
-    encryptedData: encrypted.toString(),
-  }
-}
-
-// Function to Decrypt Data with AES
-const decryptBody = (encryptedBody: { iv: string, encryptedData: string }, secretKey: string): Record<string, any> => {
-  const key = CryptoJS.enc.Hex.parse(secretKey)
-  const iv = CryptoJS.enc.Base64.parse(encryptedBody.iv)
-
-  const decrypted = CryptoJS.AES.decrypt(encryptedBody.encryptedData, key, {
-    iv: iv,
-    mode: CryptoJS.mode.CBC,
-    padding: CryptoJS.pad.Pkcs7
-  })
-
-  return JSON.parse(decrypted.toString(CryptoJS.enc.Utf8))
-}
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = React.useState<string>("")
@@ -71,7 +27,7 @@ const LoginPage: React.FC = () => {
     e.preventDefault()
     setLoading(true)
     try {
-      const aesKey = forge.util.bytesToHex(forge.random.getBytesSync(32)) // Generate AES Key
+      const aesKey = forge.util.encode64(forge.random.getBytesSync(32)); // Generate AES Key
 
       console.log("Encrypted Payload:", encryptWithRSA({ email, password, AESkey: aesKey })) // Debug: Log the encrypted payload
 
@@ -107,7 +63,7 @@ const LoginPage: React.FC = () => {
           handleLogout()
         }, 30 * 60 * 1000) // 30 minutes in milliseconds
 
-        router.push("/Dashboard/home")
+        router.push("/Dashboard/customer-to-customer")
       } else {
         const errorData = await response.json()
         console.error('Error response:', errorData)

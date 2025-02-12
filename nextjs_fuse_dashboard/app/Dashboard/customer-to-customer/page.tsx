@@ -19,7 +19,7 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../../
 import { FaFilter, FaSort } from "react-icons/fa"; // Importing icons from react-icons
 import { Sidebar } from "../../../components/ui/SideBar"; // Import Sidebar
 import { useKeyContext } from "../../../context/KeyContext"; // Import useKeyContext
-import { encryption, decryption } from "../../../lib/crypto-utils"; // Import encryption and decryption methods
+import { encryptBody, decryptBody } from "../../../lib/crypto-utils-new"; // Import encryption and decryption methods
 
 interface TransactionData {
   sourceAccount: string;
@@ -46,16 +46,18 @@ const CustomerToCustomer = () => {
     const fetchData = async () => {
       if (sharedKey && jwt) {
         try {
-          const encryptedPayload = await encryption({ data: { sourceRole: "Customer", destinationRole: "Customer" } }, sharedKey);
+          const encryptedPayload = encryptBody({ sourceRole: "Customer", destinationRole: "Customer" }, sharedKey);
 
           // console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
+          const body = { encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv };
 
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwt}`
             },
-            body: JSON.stringify({ jwt, payload: encryptedPayload }),
+            body: JSON.stringify(body),
           });
 
           if (!response.ok) {
@@ -65,10 +67,10 @@ const CustomerToCustomer = () => {
           const responseData = await response.json();
           // console.log("Response data:", responseData); // Log the response data
 
-          const decryptedData = await decryption(responseData, sharedKey);
-          // console.log("Decrypted data:", decryptedData); // Log the decrypted data
+          const decryptedData = await decryptBody(responseData, sharedKey);
+          console.log("Decrypted data:", decryptedData); // Log the decrypted data
 
-          const parsedData = JSON.parse(decryptedData).map((item: any) => ({
+          const parsedData = decryptedData.transactions.map((item: any) => ({
             ...item,
             sourceAccountName: item.sAccount.user.name,
             destinationAccountName: item.dAccount.user.name,
@@ -176,33 +178,33 @@ const CustomerToCustomer = () => {
                   </Tooltip>
                   <DropdownMenuContent>
                     <div className="p-4 grid grid-cols-1 gap-4">
-                      <Input 
-                        type="text" 
-                        placeholder="Filter by account number..." 
+                      <Input
+                        type="text"
+                        placeholder="Filter by account number..."
                         name="accountNumber"
-                        value={filter.accountNumber} 
-                        onChange={handleFilterChange} 
+                        value={filter.accountNumber}
+                        onChange={handleFilterChange}
                       />
-                      <Input 
-                        type="date" 
-                        placeholder="Filter by date..." 
+                      <Input
+                        type="date"
+                        placeholder="Filter by date..."
                         name="date"
-                        value={filter.date} 
-                        onChange={handleFilterChange} 
+                        value={filter.date}
+                        onChange={handleFilterChange}
                       />
-                      <Input 
-                        type="number" 
-                        placeholder="Min amount..." 
+                      <Input
+                        type="number"
+                        placeholder="Min amount..."
                         name="minAmount"
-                        value={filter.minAmount} 
-                        onChange={handleFilterChange} 
+                        value={filter.minAmount}
+                        onChange={handleFilterChange}
                       />
-                      <Input 
-                        type="number" 
-                        placeholder="Max amount..." 
+                      <Input
+                        type="number"
+                        placeholder="Max amount..."
                         name="maxAmount"
-                        value={filter.maxAmount} 
-                        onChange={handleFilterChange} 
+                        value={filter.maxAmount}
+                        onChange={handleFilterChange}
                       />
                     </div>
                   </DropdownMenuContent>
@@ -276,7 +278,7 @@ export const LatestCustomerToCustomer: React.FC = () => {
     const fetchData = async () => {
       if (sharedKey && jwt) {
         try {
-          const encryptedPayload = await encryption({ data: { sourceRole: "customer", destinationRole: "customer" } }, sharedKey);
+          const encryptedPayload = await encryptBody({ sourceRole: "customer", destinationRole: "customer" }, sharedKey);
 
           // console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
 
@@ -293,8 +295,8 @@ export const LatestCustomerToCustomer: React.FC = () => {
           }
 
           const responseData = await response.json();
-          const decryptedData = await decryption(responseData, sharedKey);
-          const parsedData = JSON.parse(decryptedData).map((item: any) => ({
+          const decryptedData = await decryptBody(responseData, sharedKey);
+          const parsedData = decryptedData.transactions.map((item: any) => ({
             ...item,
             sourceAccountName: item.sAccount.user.name,
             destinationAccountName: item.dAccount.user.name,
