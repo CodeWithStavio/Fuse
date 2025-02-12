@@ -19,7 +19,7 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../../
 import { FaFilter, FaSort } from "react-icons/fa"; // Importing icons from react-icons
 import { Sidebar } from "../../../components/ui/SideBar"; // Import Sidebar
 import { useKeyContext } from "../../../context/KeyContext"; // Import useKeyContext
-import { encryption, decryption } from "../../../lib/crypto-utils"; // Import encryption and decryption methods
+import { encryptBody, decryptBody } from "../../../lib/crypto-utils-new"; // Import encryption and decryption methods
 
 interface TransactionData {
   sourceAccount: string;
@@ -46,16 +46,17 @@ const PaymentCustomerToMerchant = () => {
     const fetchData = async () => {
       if (sharedKey && jwt) {
         try {
-          const encryptedPayload = await encryption({ data: { sourceRole: "customer", destinationRole: "merchant" } }, sharedKey);
+          const encryptedPayload = await encryptBody({ sourceRole: "customer", destinationRole: "merchant" }, sharedKey);
 
-          console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
+          console.log("Making request to /transaction/fromTo with payload:", { jwt, encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv });
 
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwt}`
             },
-            body: JSON.stringify({ jwt, payload: encryptedPayload }),
+            body: JSON.stringify({ encryptedData: encryptedPayload.encryptedData, iv : encryptedPayload.iv }),
           });
 
           if (!response.ok) {
@@ -65,10 +66,10 @@ const PaymentCustomerToMerchant = () => {
           const responseData = await response.json();
           console.log("Response data:", responseData); // Log the response data
 
-          const decryptedData = await decryption(responseData, sharedKey);
+          const decryptedData = await decryptBody(responseData, sharedKey);
           console.log("Decrypted data:", decryptedData); // Log the decrypted data
 
-          const parsedData = JSON.parse(decryptedData).map((item: any) => ({
+          const parsedData = decryptedData.transactions.map((item: any) => ({
             ...item,
             sourceAccountName: item.sAccount.user.name,
             destinationAccountName: item.dAccount.user.name,
@@ -276,16 +277,17 @@ export const LatestPaymentCustomerToMerchant: React.FC = () => {
     const fetchData = async () => {
       if (sharedKey && jwt) {
         try {
-          const encryptedPayload = await encryption({ data: { sourceRole: "Customer", destinationRole: "Merchant" } }, sharedKey);
+          const encryptedPayload = await encryptBody({sourceRole: "Customer", destinationRole: "Merchant" }, sharedKey);
 
-          console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
+          console.log("Making request to /transaction/fromTo with payload:", { jwt, encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv });
 
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwt}`
             },
-            body: JSON.stringify({ jwt, payload: encryptedPayload }),
+            body: JSON.stringify({ encryptedData: encryptedPayload.encryptedData, iv : encryptedPayload.iv }),
           });
 
           if (!response.ok) {
@@ -293,8 +295,8 @@ export const LatestPaymentCustomerToMerchant: React.FC = () => {
           }
 
           const responseData = await response.json();
-          const decryptedData = await decryption(responseData, sharedKey);
-          const parsedData = JSON.parse(decryptedData).map((item: any) => ({
+          const decryptedData = await decryptBody(responseData, sharedKey);
+          const parsedData = decryptedData.transactions.map((item: any) => ({
             ...item,
             sourceAccountName: item.sAccount.user.name,
             destinationAccountName: item.dAccount.user.name,

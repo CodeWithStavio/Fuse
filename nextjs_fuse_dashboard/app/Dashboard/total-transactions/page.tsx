@@ -19,7 +19,7 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../../
 import { FaFilter, FaSort } from "react-icons/fa"; // Importing icons from react-icons
 import { Sidebar } from "../../../components/ui/SideBar"; // Import Sidebar
 import { useKeyContext } from "../../../context/KeyContext"; // Import useKeyContext
-import { encryption, decryption } from "../../../lib/crypto-utils"; // Import encryption and decryption methods
+import { encryptBody, decryptBody } from "../../../lib/crypto-utils-new"; // Import encryption and decryption methods
 
 interface TransactionData {
   sourceAccount: string;
@@ -47,11 +47,11 @@ const TotalTransactions = () => {
       if (sharedKey && jwt) {
         try {
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/all", {
-            method: "POST",
+            method: "GET",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwt}`
             },
-            body: JSON.stringify({ jwt }),
           });
     
           if (!response.ok) {
@@ -60,9 +60,9 @@ const TotalTransactions = () => {
           }
     
           const responseData = await response.json();
-          const decryptedData = await decryption(responseData, sharedKey);
-          console.log("Decrypted Data:", decryptedData); // Log the decrypted data to inspect its structure
-          const parsedData = JSON.parse(decryptedData).map((item: any) => ({
+          const decryptedData = await decryptBody(responseData, sharedKey);
+          console.log("Decrypted Data total trans:", decryptedData); // Log the decrypted data to inspect its structure
+          const parsedData = decryptedData.allTransactions.map((item: any) => ({
             ...item,
             sourceAccountName: item.sAccount?.user?.name || "Unknown Source",
             destinationAccountName: item.dAccount?.user?.name || "Unknown Destination",
@@ -268,11 +268,11 @@ export const LatestTotalTransactions: React.FC = () => {
       if (sharedKey && jwt) {
         try {
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/all", {
-            method: "POST",
+            method: "GET",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwt}`
             },
-            body: JSON.stringify({ jwt }),
           });
     
           if (!response.ok) {
@@ -281,9 +281,9 @@ export const LatestTotalTransactions: React.FC = () => {
           }
     
           const responseData = await response.json();
-          const decryptedData = await decryption(responseData, sharedKey);
+          const decryptedData = await decryptBody(responseData, sharedKey);
           console.log("Decrypted Data:", decryptedData); // Log the decrypted data to inspect its structure
-          const parsedData = JSON.parse(decryptedData).map((item: any) => ({
+          const parsedData = decryptedData.allTransactions.map((item: any) => ({
             ...item,
             sourceAccountName: item.sAccount?.user?.name || "Unknown Source",
             destinationAccountName: item.dAccount?.user?.name || "Unknown Destination",

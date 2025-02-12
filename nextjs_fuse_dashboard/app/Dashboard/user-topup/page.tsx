@@ -19,7 +19,7 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../../
 import { FaFilter, FaSort } from "react-icons/fa"; // Importing icons from react-icons
 import { Sidebar } from "../../../components/ui/SideBar"; // Import Sidebar
 import { useKeyContext } from "../../../context/KeyContext"; // Import KeyContext
-import { encryption, decryption } from "../../../lib/crypto-utils"; // Import encryption and decryption functions
+import { encryptBody, decryptBody } from "../../../lib/crypto-utils-new";  // Import encryption and decryption functions
 
 interface TopupData {
   id: number;
@@ -58,23 +58,23 @@ const UserTopup = () => {
       }
 
       const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/topUp", {
-        method: "POST",
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${jwt}`
         },
-        body: JSON.stringify({ jwt }),
       });
 
       const data = await response.json();
       console.log("Fetched data:", data); // Log the fetched data
 
       if (response.ok) {
-        if (data.payload) {
+        if (data) {
           try {
             console.log("Payload before decryption:", data.payload);
-            const decryptedData = await decryption(data, sharedKey);
-            console.log("Decrypted data:", decryptedData);
-            const parsedData = JSON.parse(decryptedData);
+            const decryptedData = await decryptBody(data, sharedKey);
+            console.log("Decrypted data topup :", decryptedData);
+            const parsedData = decryptedData.transactions;
             if (Array.isArray(parsedData)) {
               setTopupData(parsedData);
             } else {
@@ -145,15 +145,9 @@ const handleAddBalance = async () => {
     if (!jwt || !sharedKey) {
         return;
     }
+    const encryptedPayload = await encryptBody( {account: destinationAccount, amount: parseFloat(amount)}, sharedKey);
 
-    const payload = {
-        account: destinationAccount, // Ensure this is a string
-        amount: parseFloat(amount),
-    };
-
-    const encryptedPayload = await encryption({ data: payload }, sharedKey);
-
-    console.log("Making request to /transaction/cash/deposit with payload:", { jwt, payload: encryptedPayload });
+    console.log("Making request to /transaction/cash/deposit with payload:", { jwt, encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv });
 
     const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/cash/deposit", {
         method: "POST",
@@ -161,7 +155,7 @@ const handleAddBalance = async () => {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${jwt}`,
         },
-        body: JSON.stringify({ jwt, payload: encryptedPayload }),
+        body: JSON.stringify({ encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv }),
     });
 
     if (response.ok) {
@@ -332,23 +326,23 @@ export const LatestVendorTopup: React.FC = () => {
       }
 
       const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/topUp", {
-        method: "POST",
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${jwt}`
         },
-        body: JSON.stringify({ jwt }),
       });
 
       const data = await response.json();
       console.log("Fetched data:", data); // Log the fetched data
 
       if (response.ok) {
-        if (data.payload) {
+        if (data) {
           try {
             console.log("Payload before decryption:", data.payload);
-            const decryptedData = await decryption(data, sharedKey);
-            console.log("Decrypted data:", decryptedData);
-            const parsedData = JSON.parse(decryptedData);
+            const decryptedData = await decryptBody(data, sharedKey);
+            console.log("Decrypted data topup:", decryptedData);
+            const parsedData = decryptedData.transactions;
             if (Array.isArray(parsedData)) {
               const sortedData = parsedData.sort((a: TopupData, b: TopupData) => new Date(b.date!).getTime() - new Date(a.date!).getTime()).slice(0, 3);
               setLatestTopupData(sortedData);

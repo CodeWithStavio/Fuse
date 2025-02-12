@@ -63,7 +63,7 @@ const LoginPage: React.FC = () => {
           handleLogout()
         }, 30 * 60 * 1000) // 30 minutes in milliseconds
 
-        router.push("/Dashboard/customer-to-customer")
+        router.push("/Dashboard/home")
       } else {
         const errorData = await response.json()
         console.error('Error response:', errorData)

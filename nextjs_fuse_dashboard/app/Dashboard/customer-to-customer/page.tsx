@@ -48,7 +48,7 @@ const CustomerToCustomer = () => {
         try {
           const encryptedPayload = encryptBody({ sourceRole: "Customer", destinationRole: "Customer" }, sharedKey);
 
-          // console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
+          // console.log("Making request to /transaction/fromTo with payload:", { jwt, encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv });
           const body = { encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv };
 
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
@@ -280,14 +280,15 @@ export const LatestCustomerToCustomer: React.FC = () => {
         try {
           const encryptedPayload = await encryptBody({ sourceRole: "customer", destinationRole: "customer" }, sharedKey);
 
-          // console.log("Making request to /transaction/fromTo with payload:", { jwt, payload: encryptedPayload });
+          // console.log("Making request to /transaction/fromTo with payload:", { jwt, encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv });
 
           const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/transaction/fromTo", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwt}`
             },
-            body: JSON.stringify({ jwt, payload: encryptedPayload }),
+            body: JSON.stringify({ encryptedData: encryptedPayload.encryptedData, iv : encryptedPayload.iv }),
           });
 
           if (!response.ok) {

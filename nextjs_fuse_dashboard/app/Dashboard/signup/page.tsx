@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "../..
 import { Button } from "../../../components/ui/button"
 import { Input } from "../../../components/ui/input"
 import { useKeyContext } from "../../../context/KeyContext" // Import the KeyContext
-import { encryption } from "../../../lib/crypto-utils" // Import the encryption function
+import { encryptBody } from "../../../lib/crypto-utils-new" // Import the encryption function
 import { FaArrowLeft } from "react-icons/fa" // Import the back arrow icon
 
 const SignupPage = () => {
@@ -41,7 +41,7 @@ const SignupPage = () => {
     try {
       if (sharedKey && jwt) {
         const employeeData = { name, email, phone, birth, password, rPassword }
-        const encryptedPayload = await encryption({ data: employeeData }, sharedKey) // Encrypt the employee data
+        const encryptedPayload = await encryptBody( employeeData , sharedKey) // Encrypt the employee data
 
         const response = await fetch("https://fuse-backend-r4tx.onrender.com/FUSE/auth/register/employee", {
           method: "POST",
@@ -49,7 +49,7 @@ const SignupPage = () => {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${jwt}` // Include the JWT token in the Authorization header
           },
-          body: JSON.stringify({ jwt, payload: encryptedPayload }), // Include jwt and payload in the body
+          body: JSON.stringify({ encryptedData: encryptedPayload.encryptedData, iv: encryptedPayload.iv }), // Include jwt and payload in the body
         })
 
         console.log("Server response status:", response.status); // Log the response status
