@@ -5,6 +5,6 @@
 
 ## Overview
 
-All your financial needs, done smartly.
+FUSE is a mobile wallet with a fraud detection model. [Mustafa Alhassny’s FUSE case study](https://www.stavio.dev/work/fuse) explains how the project team connected payments to fraud checks and how the model performed on transaction data.
 
-If you want to access the system for a thorough look, contact me on [Instagram](https://www.instagram.com/mustafa_alhasan_) or email found in my [portfolio](https://mustafa-dev.com).
+For a walkthrough, contact me on [Instagram](https://www.instagram.com/mustafa_alhasan_) or through [my portfolio](https://www.stavio.dev/contact).
